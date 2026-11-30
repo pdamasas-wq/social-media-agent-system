@@ -12,7 +12,17 @@ Target audience: {b.target_audience}
 Brand voice: {b.brand_voice}
 Campaign goal: {b.goal}
 Duration: {b.weeks} weeks
-Write everything in: {b.language}"""
+Write everything in: {b.language}{_competitor_block(b)}"""
+
+
+def _competitor_block(b) -> str:
+    insights = (getattr(b, "competitor_insights", "") or "").strip()
+    if not insights:
+        return ""
+    return f"""
+
+Competitor best practices to adapt (from our competitor analysis - adapt them to our brand, never copy):
+{insights}"""
 
 
 class CampaignStrategistAgent(BaseAgent):
@@ -39,7 +49,9 @@ Reply with short bullet points under these headings:
 4. Traffic plan: how each network sends people to the website (link placement, lead magnet, CTA)
 5. Search & keywords: 8-12 keywords/hashtags to own
 6. Weekly KPI targets per network (reach, engagement rate, link clicks, new followers)
-7. Week-by-week phases (launch, build, convert)""")
+7. Week-by-week phases (launch, build, convert)
+8. If competitor practices are given: which ones we adapt, how we make them our own, and how we
+   will know it worked""")
 
     def mock_response(self, user_prompt):
         return (
@@ -176,4 +188,52 @@ Reply under these headings:
             "1. Health: growing; best = TikTok, worst = Facebook\n"
             "2. Per network: ...\n3. Shift: more short video, fewer link posts\n"
             "4. Experiments: ...\n5. Alerts: LinkedIn CTR below 0.5%\n[mock mode]"
+        )
+
+
+class CompetitorAnalystAgent(BaseAgent):
+    """Studies competitors' social media, extracts what works and turns it into actions for us."""
+
+    name = "Competitor Analyst"
+    system_prompt = (
+        "You are a competitive intelligence analyst for organic social media. You find the practices "
+        "that make competitors grow and adapt them to another brand ethically: learn the pattern, "
+        "never copy content. You separate observed facts from assumptions."
+    )
+    temperature = 0.5
+    max_tokens = 2500
+
+    def analyze(self, req, competitors_text: str) -> str:
+        return self.run(f"""Analyze our competitors' organic social media and tell us what to adapt.
+
+Our brand: {req.business}
+What we offer: {req.offer}
+Our audience: {req.target_audience}
+Our networks: {platform_names(req.platforms)}
+Write in: {req.language}
+
+Competitors (with our observations, examples of their best posts, and website text where available):
+{competitors_text}
+
+Base the analysis on the observations given. Where you rely on general knowledge of the competitor
+or the industry instead, mark it "(assumption - verify)".
+
+Reply under these headings:
+1. Per competitor: what works (formats, hooks, themes, posting rhythm, community tactics, how they
+   drive traffic), and their weak spots
+2. Common winning patterns across competitors
+3. Gaps and opportunities nobody covers well
+4. Adapt for us: 5-8 practices, each as "Practice -> how we do it in our own voice -> network ->
+   first post idea -> metric to judge it after 2 weeks"
+5. Do not copy: what would hurt our brand or not fit us
+6. What to watch weekly on competitors (checklist)""")
+
+    def mock_response(self, user_prompt):
+        return (
+            "1. Competitor A: weekly behind-the-scenes Reels, strong hooks, link in bio to offers\n"
+            "2. Common patterns: short video, customer stories, giveaways with partners\n"
+            "3. Gaps: nobody does educational carousels or LinkedIn\n"
+            "4. Adapt: behind-the-scenes Reels -> our baker's 5am routine -> Instagram/TikTok -> "
+            "'How our sourdough is born' -> saves + profile visits\n"
+            "5. Do not copy: aggressive discount posts\n6. Watch: new formats, top post each week\n[mock mode]"
         )

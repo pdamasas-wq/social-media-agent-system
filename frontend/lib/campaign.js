@@ -55,7 +55,16 @@ Target audience: ${b.targetAudience}
 Brand voice: ${b.brandVoice}
 Campaign goal: ${b.goal}
 Duration: ${b.weeks} weeks
-Write everything in: ${b.language}`;
+Write everything in: ${b.language}${competitorBlock(b)}`;
+
+function competitorBlock(b) {
+  const insights = (b.competitorInsights || '').trim();
+  if (!insights) return '';
+  return `
+
+Competitor best practices to adapt (from our competitor analysis - adapt them to our brand, never copy):
+${insights.slice(0, 8000)}`;
+}
 
 export async function runCampaign({ provider = 'gemini', token, onStep = () => {}, ...b }) {
   const call = makeCaller(provider, token);
@@ -77,7 +86,9 @@ Reply with short bullet points under these headings:
 4. Traffic plan: how each network sends people to the website (link placement, lead magnet, CTA)
 5. Search & keywords: 8-12 keywords/hashtags to own
 6. Weekly KPI targets per network (reach, engagement rate, link clicks, new followers)
-7. Week-by-week phases (launch, build, convert)`,
+7. Week-by-week phases (launch, build, convert)
+8. If competitor practices are given: which ones we adapt, how we make them our own, and how we
+   will know it worked`,
   });
 
   const campaignName = `${b.business} organic`;
@@ -168,4 +179,43 @@ Reply under these headings:
 5. Alerts (anything dropping or underperforming that needs attention now)`,
   });
   return { kpis, totals, review, meta: { model: provider === 'hf' ? HF_MODEL : 'Google Gemini', mock: false } };
+}
+
+export async function runCompetitors({ provider = 'gemini', token, onStep = () => {}, ...req }) {
+  const call = makeCaller(provider, token);
+  onStep('Competitor Analyst is studying your competitors…');
+  const text = req.competitors.map((c) => `### ${c.name}
+Website: ${c.website || 'n/a'}
+Profiles: ${c.handles || 'n/a'}
+Our observations / their best posts:
+${(c.notes || '').trim() || 'none given'}`).join('\n\n');
+  const analysis = await call({
+    system: 'You are a competitive intelligence analyst for organic social media. You find the practices that make competitors grow and adapt them to another brand ethically: learn the pattern, never copy content. You separate observed facts from assumptions.',
+    temperature: 0.5,
+    maxTokens: 2500,
+    user: `Analyze our competitors' organic social media and tell us what to adapt.
+
+Our brand: ${req.business}
+What we offer: ${req.offer}
+Our audience: ${req.targetAudience}
+Our networks: ${names(req.platforms)}
+Write in: ${req.language}
+
+Competitors (with our observations, examples of their best posts, and website text where available):
+${text}
+
+Base the analysis on the observations given. Where you rely on general knowledge of the competitor
+or the industry instead, mark it "(assumption - verify)".
+
+Reply under these headings:
+1. Per competitor: what works (formats, hooks, themes, posting rhythm, community tactics, how they
+   drive traffic), and their weak spots
+2. Common winning patterns across competitors
+3. Gaps and opportunities nobody covers well
+4. Adapt for us: 5-8 practices, each as "Practice -> how we do it in our own voice -> network ->
+   first post idea -> metric to judge it after 2 weeks"
+5. Do not copy: what would hurt our brand or not fit us
+6. What to watch weekly on competitors (checklist)`,
+  });
+  return { analysis, competitors: req.competitors.map((c) => c.name), meta: { model: provider === 'hf' ? HF_MODEL : 'Google Gemini', mock: false, websites_read: 0 } };
 }

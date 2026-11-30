@@ -11,9 +11,18 @@ app_port: 7860
 
 A team of AI agents that plans and monitors **organic** (unpaid) growth across all major social
 networks: LinkedIn, Twitter/X, Instagram, Facebook, TikTok, YouTube, Pinterest and Threads.
-The app has three tabs.
+The app has four tabs, used in order.
 
-## 1. Organic campaign
+## 1. Competitors
+Enter up to 5 competitors: name, website, profiles and what works for them (paste their best posts,
+views/likes, what you notice). The agents can't log in to social networks, so these notes are their
+main source; in server mode each competitor's website is also read for positioning.
+The **Competitor Analyst** reports per-competitor best practices and weak spots, common winning
+patterns, gaps nobody covers, 5-8 practices to **adapt (not copy)** with a first post idea and a
+metric for each, what not to copy, and a weekly competitor-watch checklist.
+**Use in campaign** carries the analysis into tab 2, where every campaign agent builds on it.
+
+## 2. Organic campaign
 1. **Campaign Strategist** sets the big idea, content pillars, each network's role in the funnel,
    the traffic plan, keywords/hashtags, weekly KPI targets and campaign phases.
 2. **One specialist agent per selected network** (in parallel) writes a ready-to-post,
@@ -24,13 +33,13 @@ The app has three tabs.
 4. **UTM tracking links** per network (`utm_medium=organic_social`) so Google Analytics shows
    how much website traffic each network brings.
 
-## 2. Performance monitor
+## 3. Performance monitor
 Enter each network's weekly numbers (followers, new followers, posts, reach, engagements, link
 clicks). Engagement rate, CTR, follower growth and reach per post are calculated in code, then the
 **Growth Monitor** agent diagnoses each network, says where to shift effort, proposes experiments
 and flags alerts. Run it weekly and feed its advice into the next campaign.
 
-## 3. Post from article
+## 4. Post from article
 Turn one blog post into LinkedIn, Twitter/X and Instagram content. Five agents work in a pipeline:
 
 1. **Chief Editor** reads the article and writes a strategic brief.
@@ -46,11 +55,11 @@ Frontend: Next.js (Pages Router), exported as a static site that FastAPI serves 
 backend/
   agents/        base.py (shared LLM + retry logic), chief_editor, platform_agent,
                  linkedin/twitter/instagram agents, analytics_agent
-  campaign/      platforms.py (network playbooks), agents.py (strategist, per-network,
-                 community manager, growth monitor), metrics.py (KPI math), utm.py
+  campaign/      platforms.py (network playbooks), agents.py (competitor analyst, strategist,
+                 per-network, community manager, growth monitor), metrics.py (KPI math), utm.py
   utils/         config.py (env settings), scraper.py (URL -> article text)
   tests/         pytest suite (runs in mock mode, no token needed)
-  main.py        FastAPI app: POST /campaign, POST /campaign/review, GET /platforms,
+  main.py        FastAPI app: POST /competitors, POST /campaign, POST /campaign/review, GET /platforms,
                  POST /generate-strategy, GET /health
 frontend/
   components/    InputForm, ResultsDisplay, LoadingSpinner
@@ -116,11 +125,21 @@ Your token needs the **"Make calls to Inference Providers"** permission.
   "platforms": ["instagram", "facebook", "tiktok", "linkedin"],
   "weeks": 4,
   "posts_per_week": 3,
-  "language": "Lithuanian"
+  "language": "Lithuanian",
+  "competitor_insights": "(optional) output of /competitors"
 }
 ```
 Returns `strategy`, `calendars.{platform}`, `community`, `tracking_links.{platform}` and `meta`.
 Model calls: 2 + one per network.
+
+`POST /competitors`
+```json
+{"business": "...", "offer": "...", "target_audience": "...", "platforms": ["instagram", "tiktok"],
+ "language": "Lithuanian",
+ "competitors": [{"name": "Kepykla X", "website": "https://...", "handles": "IG @kepyklax",
+                  "notes": "Reel '5am at the bakery' - 48k views; giveaways with a coffee shop"}]}
+```
+Returns `analysis`; pass it as `competitor_insights` to `POST /campaign`.
 
 `POST /campaign/review`
 ```json

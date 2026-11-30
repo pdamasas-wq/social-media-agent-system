@@ -43,9 +43,17 @@ export function createCampaign(f) {
     business: f.business, offer: f.offer, target_audience: f.targetAudience, brand_voice: f.brandVoice,
     goal: f.goal, website: f.website, platforms: f.platforms, weeks: f.weeks,
     posts_per_week: f.postsPerWeek, language: f.language,
+    competitor_insights: f.competitorInsights || '',
   });
 }
 
 export function reviewCampaign(f) {
   return post('/campaign/review', { goal: f.goal, language: f.language, notes: f.notes, metrics: f.metrics });
+}
+
+export function analyzeCompetitors(f) {
+  return post('/competitors', {
+    business: f.business, offer: f.offer, target_audience: f.targetAudience,
+    platforms: f.platforms, language: f.language, competitors: f.competitors,
+  });
 }

@@ -63,3 +63,28 @@ def test_review_endpoint():
     assert r.status_code == 200, r.text
     assert r.json()["kpis"][0]["engagement_rate"] == 8.0
     assert r.json()["review"]
+
+
+def test_competitor_analysis():
+    r = client.post("/competitors", json={
+        "business": "Acme Bakery", "offer": "Sourdough", "target_audience": "Families",
+        "platforms": ["instagram", "tiktok"],
+        "competitors": [{"name": "Rival", "handles": "@rival", "notes": "Daily baking Reels get 50k views"}],
+    })
+    assert r.status_code == 200, r.text
+    assert r.json()["analysis"] and r.json()["competitors"] == ["Rival"]
+
+
+def test_competitor_analysis_requires_competitor():
+    body = {"business": "A", "offer": "B", "target_audience": "C", "competitors": []}
+    assert client.post("/competitors", json=body).status_code == 422
+
+
+def test_competitor_insights_reach_strategist():
+    from campaign.agents import CampaignStrategistAgent
+    agent = CampaignStrategistAgent()
+    seen = {}
+    agent.run = lambda prompt: seen.setdefault("p", prompt)
+    req = main.CampaignRequest(**BRIEF, competitor_insights="Adapt: behind-the-scenes Reels")
+    agent.plan(req)
+    assert "behind-the-scenes Reels" in seen["p"] and "never copy" in seen["p"]

@@ -11,7 +11,9 @@ from pydantic import BaseModel, Field, model_validator
 
 from agents import AnalyticsAgent, ChiefEditorAgent, InstagramAgent, LinkedInAgent, TwitterAgent
 from agents.base import LLMError
-from campaign.agents import CampaignStrategistAgent, CommunityManagerAgent, GrowthMonitorAgent, PlatformCampaignAgent
+from campaign.agents import (
+    CampaignStrategistAgent, CommunityManagerAgent, CompetitorAnalystAgent, GrowthMonitorAgent, PlatformCampaignAgent,
+)
 from campaign.metrics import compute_kpis, kpi_table
 from campaign.platforms import PLATFORMS as CAMPAIGN_PLATFORMS
 from campaign.utm import slugify, utm_links
@@ -112,6 +114,7 @@ class CampaignRequest(BaseModel):
     weeks: int = Field(4, ge=1, le=12)
     posts_per_week: int = Field(3, ge=1, le=14)
     language: str = "English"
+    competitor_insights: str = Field("", max_length=8000, description="Output of /competitors to adapt")
 
     @model_validator(mode="after")
     def known_platforms(self):
@@ -121,6 +124,27 @@ class CampaignRequest(BaseModel):
         if not self.platforms:
             raise ValueError("Pick at least one platform.")
         self.platforms = list(dict.fromkeys(self.platforms))
+        return self
+
+
+class Competitor(BaseModel):
+    name: str = Field(..., min_length=1)
+    website: str = ""
+    handles: str = Field("", description="Their profiles, e.g. @brand on Instagram, TikTok")
+    notes: str = Field("", max_length=4000, description="What we see them do; paste their best posts")
+
+
+class CompetitorRequest(BaseModel):
+    business: str = Field(..., min_length=1)
+    offer: str = Field(..., min_length=1)
+    target_audience: str = Field(..., min_length=1)
+    platforms: list[str] = Field(default_factory=lambda: list(CAMPAIGN_PLATFORMS))
+    language: str = "English"
+    competitors: list[Competitor] = Field(..., min_length=1, max_length=5)
+
+    @model_validator(mode="after")
+    def known_platforms(self):
+        self.platforms = [p for p in dict.fromkeys(self.platforms) if p in CAMPAIGN_PLATFORMS] or list(CAMPAIGN_PLATFORMS)
         return self
 
 
@@ -173,6 +197,40 @@ async def create_campaign(req: CampaignRequest):
             "model": config.HF_MODEL, "mock": config.MOCK_LLM, "utm_campaign": slugify(campaign_name),
             "platforms": req.platforms, "weeks": req.weeks,
         },
+    }
+
+
+async def _competitor_site(url: str) -> str:
+    """Best effort: a competitor's website text shows their positioning. Failures are just noted."""
+    if not url:
+        return ""
+    try:
+        text = await asyncio.to_thread(scrape_blog_content, url if "://" in url else f"https://{url}")
+        return text[:1500]
+    except ScrapeError as exc:
+        return f"(could not read website: {exc})"
+
+
+@app.post("/competitors")
+async def analyze_competitors(req: CompetitorRequest):
+    """Competitor Analyst: their best practices -> what we adapt. Feed `analysis` into /campaign."""
+    sites = await asyncio.gather(*[_competitor_site(c.website) for c in req.competitors])
+    blocks = []
+    for c, site in zip(req.competitors, sites):
+        block = f"### {c.name}\nWebsite: {c.website or 'n/a'}\nProfiles: {c.handles or 'n/a'}\n"
+        block += f"Our observations / their best posts:\n{c.notes.strip() or 'none given'}"
+        if site:
+            block += f"\nWebsite text (excerpt):\n{site}"
+        blocks.append(block)
+    try:
+        analysis = await asyncio.to_thread(CompetitorAnalystAgent().analyze, req, "\n\n".join(blocks))
+    except LLMError as exc:
+        log.exception("LLM failure")
+        raise HTTPException(status_code=502, detail=f"Model request failed: {exc}")
+    return {
+        "analysis": analysis,
+        "competitors": [c.name for c in req.competitors],
+        "meta": {"model": config.HF_MODEL, "mock": config.MOCK_LLM, "websites_read": sum(bool(s) and not s.startswith("(could not") for s in sites)},
     }
 
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CAMPAIGN_PLATFORMS } from '../lib/campaign';
 
 const TEXT = [
@@ -8,12 +8,16 @@ const TEXT = [
   { name: 'brandVoice', label: 'Brand voice', placeholder: 'e.g. Warm, local, a bit playful' },
 ];
 
-export default function CampaignForm({ onSubmit, disabled }) {
+export default function CampaignForm({ onSubmit, disabled, prefill }) {
   const [form, setForm] = useState({
     business: '', offer: '', targetAudience: '', brandVoice: '', website: '',
     goal: 'Grow organic reach and website traffic', language: 'Lithuanian', weeks: 4, postsPerWeek: 3,
-    platforms: ['instagram', 'facebook', 'tiktok', 'linkedin'],
+    platforms: ['instagram', 'facebook', 'tiktok', 'linkedin'], competitorInsights: '',
   });
+  // Filled from the Competitors tab ("Use in campaign").
+  useEffect(() => {
+    if (prefill) setForm((f) => ({ ...f, ...Object.fromEntries(Object.entries(prefill).filter(([, v]) => v)) }));
+  }, [prefill]);
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
   const toggle = (k) => setForm({
     ...form,
@@ -63,6 +67,11 @@ export default function CampaignForm({ onSubmit, disabled }) {
           <input type="text" name="language" value={form.language} onChange={change} required />
         </label>
       </div>
+
+      <label><span>Competitor practices to adapt <span className="muted">(optional: run the Competitors tab and press “Use in campaign”)</span></span>
+        <textarea name="competitorInsights" rows={form.competitorInsights ? 6 : 2} value={form.competitorInsights} onChange={change}
+          placeholder="e.g. Rival X gets 50k views with daily behind-the-scenes Reels; we adapt it as our baker's 5am routine" />
+      </label>
 
       <button type="submit" className="primary" disabled={disabled || form.platforms.length === 0}>
         {disabled ? 'Planning…' : 'Build campaign'}

@@ -69,3 +69,7 @@ table.metrics { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
 .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
 .stat span { color: var(--muted); font-size: 0.85rem; }
 .stat strong { font-size: 1.4rem; }
+.competitor { border: 1px solid var(--border); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.competitor h3 { margin: 0; font-size: 0.95rem; }
+.use-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.use-box p { margin: 0; }
