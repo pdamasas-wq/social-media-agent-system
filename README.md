@@ -95,8 +95,10 @@ Returns `analysis`, `content.{linkedin,twitter,instagram}`, `analytics.{...}` an
 
 ### Free: Static Space (no backend)
 Docker Spaces need a paid PRO plan, so the free option is a **static** Space. In this mode the
-agents run in the visitor's browser and call Hugging Face directly with the visitor's own token
-(entered in the page, stored only in their browser). URL scraping isn't available, so users paste
+agents run in the visitor's browser with the visitor's own key, entered in the page and stored
+only in their browser. Two providers are offered:
+- **Google Gemini** (default): free key from https://aistudio.google.com/apikey.
+- **Hugging Face**: needs paid inference credits (free monthly credits are no longer offered). URL scraping isn't available, so users paste
 the article text.
 
 ```bash
