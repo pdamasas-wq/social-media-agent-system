@@ -12,7 +12,7 @@ load_dotenv(_ROOT / "backend" / ".env")
 HF_TOKEN = os.getenv("HUGGINGFACE_API_TOKEN") or os.getenv("HF_TOKEN") or ""
 
 # Any chat model served by Hugging Face Inference Providers works here.
-HF_MODEL = os.getenv("HF_MODEL", "mistralai/Mistral-7B-Instruct-v0.3")
+HF_MODEL = os.getenv("HF_MODEL", "openai/gpt-oss-120b")
 
 # Mock mode returns canned text so the app runs without a token (useful for UI work and tests).
 MOCK_LLM = os.getenv("MOCK_LLM", "").lower() in {"1", "true", "yes"} or not HF_TOKEN

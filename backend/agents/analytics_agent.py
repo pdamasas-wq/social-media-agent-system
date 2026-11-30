@@ -5,7 +5,7 @@ class AnalyticsAgent(BaseAgent):
     name = "Analytics Agent"
     system_prompt = "You are a social media analyst. You give short, actionable, honest assessments."
     temperature = 0.3
-    max_tokens = 250
+    max_tokens = 800
 
     def analyze_content(self, post, platform, brand_voice):
         return self.run(f"""Evaluate this {platform} post.

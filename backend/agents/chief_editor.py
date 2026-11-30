@@ -8,7 +8,7 @@ class ChiefEditorAgent(BaseAgent):
         "concise strategic brief that platform specialists will follow."
     )
     temperature = 0.5
-    max_tokens = 600
+    max_tokens = 1200
 
     def analyze_content(self, content, brand_voice, target_audience, key_message):
         return self.run(f"""Analyze this blog content and write a strategic brief.

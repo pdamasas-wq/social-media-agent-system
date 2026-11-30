@@ -28,7 +28,8 @@ class BaseAgent:
             return self.mock_response(user_prompt)
 
         messages = [
-            {"role": "system", "content": self.system_prompt},
+            # "Reasoning: low" keeps reasoning models (like gpt-oss) fast; other models ignore it.
+            {"role": "system", "content": f"{self.system_prompt}\nReasoning: low"},
             {"role": "user", "content": user_prompt},
         ]
         last_exc: Exception | None = None

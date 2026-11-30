@@ -7,7 +7,7 @@ class PlatformAgent(BaseAgent):
     platform = ""
     guidelines = ""
     temperature = 0.8
-    max_tokens = 400
+    max_tokens = 1200
 
     @property
     def system_prompt(self):

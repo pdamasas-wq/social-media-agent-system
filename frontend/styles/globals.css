@@ -41,3 +41,7 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
 pre { white-space: pre-wrap; word-wrap: break-word; font: inherit; margin: 0; }
 .analytics { font-size: 0.9rem; color: var(--muted); }
 .copy { border: 1px solid var(--border); background: transparent; color: var(--text); padding: 3px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+.token-box { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.hint { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.hint a { color: var(--accent); }
+.form label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; }

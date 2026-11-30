@@ -69,11 +69,12 @@ interactive API docs at http://localhost:8000/docs.
 
 ## Choosing a model
 
-Set `HF_MODEL` in `.env`. The default is `mistralai/Mistral-7B-Instruct-v0.3`. Not every model is
-served by Hugging Face's inference providers at all times; if you get a "model not supported"
-error, check the model's page on huggingface.co for the "Inference Providers" panel, or try
-`meta-llama/Llama-3.1-8B-Instruct` or `Qwen/Qwen2.5-7B-Instruct`. Free accounts get a small
-monthly inference credit; each strategy uses 7 model calls.
+Set `HF_MODEL` in `.env`. The default is `openai/gpt-oss-120b`: it is not gated and several
+inference providers serve it. (Mistral-7B-Instruct is no longer served by Hugging Face Inference
+Providers.) To check a model, open its page on huggingface.co and look for the "Inference
+Providers" panel. Free accounts get a small monthly inference credit; each strategy uses 7 model calls.
+
+Your token needs the **"Make calls to Inference Providers"** permission.
 
 ## API
 
@@ -92,20 +93,27 @@ Returns `analysis`, `content.{linkedin,twitter,instagram}`, `analytics.{...}` an
 
 ## Deploy to Hugging Face Spaces
 
-1. Create a Space at https://huggingface.co/new-space and choose the **Docker** SDK (blank template).
-2. In the Space **Settings → Variables and secrets**, add a secret `HUGGINGFACE_API_TOKEN`
-   (and optionally a variable `HF_MODEL`).
-3. Push this repository to the Space:
-   ```bash
-   git remote add space https://huggingface.co/spaces/<your-username>/<space-name>
-   git push space main
-   ```
-   When asked for a password, use a Hugging Face token with **write** access.
+### Free: Static Space (no backend)
+Docker Spaces need a paid PRO plan, so the free option is a **static** Space. In this mode the
+agents run in the visitor's browser and call Hugging Face directly with the visitor's own token
+(entered in the page, stored only in their browser). URL scraping isn't available, so users paste
+the article text.
+
+```bash
+cd frontend
+NEXT_PUBLIC_MODE=browser NEXT_PUBLIC_API_URL="" npm run build
+```
+Then upload the contents of `frontend/out/` to a Space created with the **Static** SDK, plus a
+`README.md` whose front matter says `sdk: static`.
+
+### PRO: Docker Space (full app)
+1. Create a Space with the **Docker** SDK.
+2. In **Settings → Variables and secrets**, add the secret `HUGGINGFACE_API_TOKEN`.
+3. Push this repository to the Space (`git push` to `https://huggingface.co/spaces/<user>/<space>`).
 
 The YAML block at the top of this README tells Spaces to build the `Dockerfile` and route to
-port 7860. The image builds the frontend, then FastAPI serves both the site and the API.
-
-To test the image locally: `docker build -t strategist . && docker run -p 7860:7860 --env-file .env strategist`
+port 7860. To test the image locally:
+`docker build -t strategist . && docker run -p 7860:7860 --env-file .env strategist`
 
 ## Troubleshooting
 
