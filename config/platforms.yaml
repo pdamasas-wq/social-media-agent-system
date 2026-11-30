@@ -1,0 +1,75 @@
+# Platform rules and defaults. Limits are the platform's published limits; the "brand_*" limits are
+# stricter CELSIUM choices. Default posting windows are a cold-start baseline only: once the database
+# holds enough CELSIUM posts (min_samples), recommendations come from CELSIUM's own data and the
+# report says which source was used.
+
+min_samples_for_timing: 8
+
+platforms:
+  instagram:
+    handle: celsium.wellness
+    url: https://www.instagram.com/celsium.wellness/
+    caption_max_chars: 2200
+    brand_caption_max_chars: 1200
+    hashtags_max: 30
+    brand_hashtags_max: 8
+    brand_emoji_max: 2
+    formats: [reel, carousel, single_image, story]
+    default_windows_local: ["Tue 18:00", "Thu 12:30", "Sun 19:00"]
+  facebook:
+    handle: Celsiumwellness
+    url: https://www.facebook.com/Celsiumwellness/
+    caption_max_chars: 63206
+    brand_caption_max_chars: 900
+    hashtags_max: 10
+    brand_hashtags_max: 3
+    brand_emoji_max: 1
+    formats: [video, single_image, carousel, link]
+    default_windows_local: ["Wed 12:00", "Sat 10:00"]
+  linkedin:
+    handle: celsium-wellness
+    url: https://www.linkedin.com/company/celsium-wellness/
+    caption_max_chars: 3000
+    brand_caption_max_chars: 1500
+    hashtags_max: 10
+    brand_hashtags_max: 4
+    brand_emoji_max: 0
+    formats: [document_carousel, single_image, video, article_link]
+    default_windows_local: ["Tue 09:00", "Wed 08:30", "Thu 09:30"]
+  pinterest:
+    handle: CelsiumWellness
+    url: https://www.pinterest.com/CelsiumWellness/
+    caption_max_chars: 500
+    title_max_chars: 100
+    brand_caption_max_chars: 400
+    hashtags_max: 20
+    brand_hashtags_max: 0
+    brand_emoji_max: 0
+    formats: [standard_pin, idea_pin, video_pin]
+    default_windows_local: ["Fri 20:00", "Sat 21:00", "Sun 20:00"]
+  tiktok:
+    handle: celsiumwellness
+    url: https://www.tiktok.com/@celsiumwellness
+    caption_max_chars: 2200
+    brand_caption_max_chars: 300
+    hashtags_max: 10
+    brand_hashtags_max: 5
+    brand_emoji_max: 2
+    formats: [short_video]
+    default_windows_local: ["Tue 19:00", "Thu 20:00", "Sat 11:00"]
+  youtube:
+    handle: CelsiumWellness
+    url: https://www.youtube.com/@CelsiumWellness
+    title_max_chars: 100
+    caption_max_chars: 5000
+    brand_caption_max_chars: 1500
+    hashtags_max: 15
+    brand_hashtags_max: 3
+    brand_emoji_max: 0
+    formats: [short, long_form]
+    default_windows_local: ["Thu 17:00", "Sat 10:00"]
+
+utm:
+  source_param: utm_source
+  medium: social
+  campaign_prefix: celsium

@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block content %}
+<h1>Draft #{{item.id}} — {{item.platform}} / {{item.format}}</h1>
+{% if message %}<p class="warn">{{ message }}</p>{% endif %}
+<div class="row"><div class="card">
+<p><strong>Status:</strong> <span class="s-{{item.status}}">{{item.status}}</span> · <strong>Pillar:</strong> {{item.pillar}} · <strong>Market:</strong> {{item.market}} ({{item.language}}) · <strong>Audience:</strong> {{item.audience}}</p>
+<p><strong>Topic:</strong> {{item.topic}}</p>{% if item.title %}<p><strong>Title:</strong> {{item.title}}</p>{% endif %}
+<p><strong>Hook</strong> ({{item.hook_type or "unlabelled"}}): {{item.hook}}</p>
+<pre>{{item.caption}}</pre>
+<p><strong>CTA</strong> ({{item.cta_type or "unlabelled"}}): {{item.cta}} → {{item.link_url}}</p>
+<p><strong>Hashtags:</strong> {{ item.hashtags|join(" ") }}</p>
+<p><strong>Recommended time:</strong> {{item.recommended_time|dt}} UTC <span class="muted">({{item.timing_basis}})</span></p>
+<p><strong>Predicted ER:</strong> {{item.predicted_engagement_rate|pct}} <span class="muted">({{item.prediction_basis}})</span></p>
+{% if item.status == "approved" %}<form method="post" action="/content/{{item.id}}/publish"><input type="hidden" name="csrf" value="{{csrf}}"><button>Publish now</button></form>
+<p class="muted">Publishing re-verifies the approval against this exact content. TikTok/YouTube produce a manual hand-off.</p>{% endif %}
+</div><div class="card"><h3 style="margin-top:0">Brand checks (score {{item.brand_score}})</h3>
+<ul>{% for i in item.brand_issues %}<li class="{{ 's-error' if i.severity=='block' else '' }}">[{{i.severity}}] {{i.code}}: {{i.message}} {% if i.excerpt %}<em>“{{i.excerpt}}”</em>{% endif %}</li>{% else %}<li>No issues.</li>{% endfor %}</ul>
+<h3>Visual brief</h3><pre>{{ item.visual_brief|tojson(indent=1) }}</pre>
+<h3>Agent instruction versions</h3><pre>{{ item.agent_versions|tojson(indent=1) }}</pre>
+<h3>Approvals</h3><ul>{% for a in approvals %}<li>#{{a.id}} {{a.status}} {% if a.decided_by %}by {{a.decided_by}} {{a.decided_at|dt}}{% endif %}</li>{% endfor %}</ul>
+</div></div>{% endblock %}

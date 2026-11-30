@@ -1,0 +1,23 @@
+# Target markets. `site_region` mirrors the region selector on celsiumwellness.com.
+markets:
+  UK:          {timezone: Europe/London,      languages: [en],          currency: GBP, site_region: "United Kingdom (UK)"}
+  DE:          {timezone: Europe/Berlin,      languages: [de, en],      currency: EUR, site_region: Germany}
+  CH:          {timezone: Europe/Zurich,      languages: [de, fr, en],  currency: CHF, site_region: Switzerland}
+  AT:          {timezone: Europe/Vienna,      languages: [de, en],      currency: EUR, site_region: Austria}
+  FR:          {timezone: Europe/Paris,       languages: [fr, en],      currency: EUR, site_region: France}
+  ES:          {timezone: Europe/Madrid,      languages: [es, en],      currency: EUR, site_region: Spain}
+  NL:          {timezone: Europe/Amsterdam,   languages: [nl, en],      currency: EUR, site_region: Netherlands}
+  SCANDINAVIA: {timezone: Europe/Stockholm,   languages: [sv, no, da, en], currency: SEK, site_region: "Sweden / Norway"}
+  US:          {timezone: America/New_York,   languages: [en],          currency: USD, site_region: "United States (US)"}
+  CA:          {timezone: America/Toronto,    languages: [en, fr],      currency: CAD, site_region: "Other (EUR)"}
+  AU:          {timezone: Australia/Sydney,   languages: [en],          currency: AUD, site_region: "celsium.com.au"}
+
+# Primary posting reference zone when a post targets several markets.
+primary_timezone: Europe/Berlin
+
+audiences:
+  b2b: [architects, interior_designers, developers, hotels, spa_operators, dealers]
+  b2c: [luxury_homeowners]
+
+# Lead qualification: a lead counts as "qualified" when its segment is listed here AND it has a project.
+qualified_lead_segments: [architect, interior_designer, developer, hotel, spa_operator, dealer, homeowner_with_project]

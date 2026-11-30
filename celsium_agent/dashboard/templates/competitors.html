@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<h1>Competitors</h1>
+<p class="muted">Public websites (robots.txt respected) and official APIs only. Configure in <code>config/competitors.yaml</code>.</p>
+<h2>Detected changes</h2><div class="table-wrap"><table><tr><th>When</th><th>Competitor</th><th>Change</th></tr>
+{% for e in events %}<tr><td>{{e.detected_at|dt}}</td><td>{{e.competitor}}</td><td>{{e.summary}} <a href="{{e.url}}">source</a></td></tr>{% else %}<tr><td colspan="3" class="muted">No changes detected yet (needs at least two snapshots).</td></tr>{% endfor %}</table></div>
+<h2>Latest snapshots</h2>
+{% for s in snapshots %}<div class="card"><strong>{{s.competitor}}</strong> · <a href="{{s.url}}">{{s.url}}</a> · {{s.captured_at|dt}}<br><em>{{s.data.title}}</em>
+<p class="muted">{{ s.data.meta_description }}</p><details><summary>Headings & notable links</summary><ul>{% for h in s.data.headings %}<li>{{h}}</li>{% endfor %}</ul>
+<ul>{% for l in s.data.notable_links[:20] %}<li><a href="{{l.href}}">{{l.text}}</a></li>{% endfor %}</ul></details></div>{% endfor %}
+<h2>Configured competitors</h2><div class="table-wrap"><table><tr><th>Name</th><th>Website</th><th>Instagram</th><th>Notes</th></tr>
+{% for c in config %}<tr><td>{{c.name}}</td><td>{{c.website or "not verified"}}</td><td>{{c.instagram or "—"}}</td><td>{{c.notes}}</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,25 +1,23 @@
-# Single container for Hugging Face Spaces (Docker SDK): builds the static Next.js site,
-# then FastAPI serves both the API and the site on port 7860.
+# CELSIUM social growth agent — one image, three roles (dashboard / scheduler / one-off CLI).
+FROM python:3.12-slim AS base
 
-FROM node:22-slim AS frontend
-WORKDIR /frontend
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
-COPY frontend/ ./
-# Empty API URL = same origin as the page
-ENV NEXT_PUBLIC_API_URL=""
-RUN npm run build
-
-FROM python:3.12-slim
-RUN useradd -m -u 1000 user
-USER user
-ENV PATH="/home/user/.local/bin:$PATH" \
-    STATIC_DIR=/app/static \
-    PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+RUN useradd --create-home --uid 1000 app
 WORKDIR /app
-COPY --chown=user backend/requirements.txt .
-RUN pip install --no-cache-dir --user -r requirements.txt
-COPY --chown=user backend/ .
-COPY --from=frontend --chown=user /frontend/out ./static
-EXPOSE 7860
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "7860"]
+
+# Optional extras, e.g. --build-arg EXTRAS=embeddings (multilingual duplicate detection, ~250 MB with model)
+ARG EXTRAS=""
+COPY pyproject.toml ./
+COPY celsium_agent ./celsium_agent
+RUN pip install --upgrade pip && pip install ".${EXTRAS:+[$EXTRAS]}"
+
+COPY alembic.ini ./
+COPY migrations ./migrations
+COPY config ./config
+COPY prompts ./prompts
+COPY evals ./evals
+
+USER app
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz').status==200 else 1)" || exit 1
+CMD ["celsium", "dashboard", "--host", "0.0.0.0", "--port", "8000"]

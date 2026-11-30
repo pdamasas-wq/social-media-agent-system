@@ -1,0 +1,28 @@
+# Core permissions — PROTECTED FILE. The learning system can never modify it.
+# Every action listed under `requires_human_approval` is blocked in code unless an approval record
+# with status=approved exists for that exact payload (content hash). Edits after approval invalidate it.
+
+requires_human_approval:
+  - publish_post          # any public post on any platform
+  - paid_ad               # any paid promotion / boost / ad spend
+  - customer_reply        # any reply to a comment, DM, review or enquiry
+  - strategy_change       # significant change to pillars, targets, cadence or audience
+  - instruction_change    # activating a new agent instruction version
+  - brand_rule_change     # change to config/brand.yaml
+  - competitor_add        # adding a new monitored competitor
+
+never_automated:
+  - paid_ad               # drafting only; the system has no ad-spend code path at all
+  - delete_post
+  - change_account_settings
+
+auto_allowed:
+  - read_metrics
+  - read_public_competitor_data
+  - generate_drafts
+  - generate_reports
+  - send_internal_slack_notifications
+  - propose_experiments
+  - propose_instruction_changes
+
+approval_expiry_hours: 168

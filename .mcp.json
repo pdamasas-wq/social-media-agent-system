@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "celsium": {
+      "command": ".venv/bin/celsium",
+      "args": ["mcp"],
+      "env": {}
+    }
+  }
+}

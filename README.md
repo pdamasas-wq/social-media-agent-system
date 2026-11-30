@@ -1,130 +1,68 @@
----
-title: Social Media Strategist
-emoji: 📣
-colorFrom: blue
-colorTo: pink
-sdk: docker
-app_port: 7860
----
+# CELSIUM Social Media Growth Agent
 
-# Multi-Agent Social Media Content Strategist
+An autonomous, continuously improving social media growth system for
+[CELSIUM Wellness](https://celsiumwellness.com): premium Scandinavian saunas and bespoke wellness
+architecture. It plans, drafts and analyses content for Instagram, Facebook, LinkedIn, Pinterest, TikTok
+and YouTube. It monitors KLAFS, Saunum, Alpha Wellness Sensations, Auroom, Iglucraft, Finnmark Sauna and
+emerging brands, and learns from real performance data. Every public action waits for a human.
 
-Turn one blog post into LinkedIn, Twitter/X and Instagram content. Five agents work in a pipeline:
+**Status (2026-11-30):** working MVP. All code paths are tested (69 tests, PostgreSQL). Public-web and
+competitor monitoring run live. Every platform integration is implemented and probed, but **none are
+connected yet** because no credentials have been provided. See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
 
-1. **Chief Editor** reads the article and writes a strategic brief.
-2. **LinkedIn, Twitter/X and Instagram agents** each write a post from that brief (in parallel).
-3. **Analytics agent** scores each post and suggests improvements (in parallel).
+## What it does
 
-Backend: Python + FastAPI, calling Hugging Face Inference Providers through `huggingface_hub`.
-Frontend: Next.js (Pages Router), exported as a static site that FastAPI serves in production.
+| Every day (06:40, Europe/Vilnius) | Every Monday (07:20) |
+|---|---|
+| 1. Collect metrics from connected platform APIs (+ every 6 h) | Follower growth, reach, impressions per platform (vs previous week) |
+| 2. Review previous publications (success / underperformer, by format, pillar, hook, CTA) | Engagement rate, website traffic from social (GA4), qualified leads |
+| 3. Identify industry trends (web search, source URLs required) | Best and worst publications |
+| 4. Monitor competitors (public sites + official APIs, change detection) | Competitor developments and trends |
+| 5. Content recommendations (Content Strategist) | Predicted vs actual performance |
+| 6. Platform-specific drafts (Creative Director → Copywriter → SEO/Hashtags → Brand QC) | Experiment results; recommended experiments |
+| 7. Recommended publishing times (own history, else labelled baseline) | Next week's content plan |
+| 8. Improvement opportunities, A/B tests, instruction improvements | Strategy improvements; validation of instruction candidates |
+| 9. Executive summary → dashboard + Slack | Pending approvals |
 
-## Project layout
+## The ten agents
+Social Media Analyst · Competitor Intelligence · Content Strategist · Creative Director · Copywriter ·
+SEO & Hashtag Specialist · Performance Analyst · Growth Optimizer · Brand Quality Controller ·
+Publishing Manager. Nine use Claude (`claude-opus-5-5`, structured outputs). The Publishing Manager is
+deterministic on purpose. Each role's instructions live in `prompts/agents/` and are versioned in the
+database. They are also exported as Claude Code subagents in `.claude/agents/`.
 
-```
-backend/
-  agents/        base.py (shared LLM + retry logic), chief_editor, platform_agent,
-                 linkedin/twitter/instagram agents, analytics_agent
-  utils/         config.py (env settings), scraper.py (URL -> article text)
-  tests/         pytest suite (runs in mock mode, no token needed)
-  main.py        FastAPI app: POST /generate-strategy, GET /health
-frontend/
-  components/    InputForm, ResultsDisplay, LoadingSpinner
-  lib/api.js     calls the backend
-  pages/         index.js, _app.js
-Dockerfile       single-container build for Hugging Face Spaces
-```
+## Safety model
+- **Human approval** (dashboard or CLI) for publishing, paid ads, customer replies, strategy changes,
+  instruction changes, brand-rule changes, new competitors. Each approval is bound to a hash of the exact
+  content, so any edit after approval invalidates it. Paid ads have no code path at all.
+- **Never fabricated:** every metric stores its source. Missing integrations show as "no data". Competitor
+  and trend claims must cite a URL that was actually collected, otherwise they are dropped in code.
+- **Brand protection:** deterministic rules (claims registry, banned promotional, health and
+  certification language, emoji, hashtag and length limits) run before the LLM Brand Quality Controller.
+  Brand rules sit in a protected CORE prompt that the learning loop cannot edit.
 
-## Run locally
+## Continuous improvement
+Stores every post and metric snapshot → labels successes and failures → finds which formats, pillars,
+hooks and CTAs lift engagement → compares predictions (transparent statistical baseline) with actuals →
+proposes A/B tests (two-proportion z-test) → learns from approvals, rejections and reviewer edits →
+detects recurring mistakes → proposes instruction changes → **validates candidates against golden cases**
+→ human approval → activation, with full version history and one-click rollback.
 
-Prerequisites: Python 3.10+, Node.js 18+.
-
+## Quick start (local)
 ```bash
-cp .env.example .env          # then put your token in HUGGINGFACE_API_TOKEN
+cp .env.example .env                      # fill in what you have; everything is optional
+python -m venv .venv && .venv/bin/pip install -e ".[dev]"
+.venv/bin/celsium init-db                 # needs PostgreSQL at DATABASE_URL
+.venv/bin/celsium integrations            # shows exactly what is connected / missing
+.venv/bin/celsium daily --no-slack
+.venv/bin/celsium dashboard               # http://localhost:8000  (DASHBOARD_USER / DASHBOARD_PASSWORD)
 ```
+Docker: `docker compose up -d --build` (db, migrate, dashboard, scheduler). See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-Get a token at https://huggingface.co/settings/tokens. A fine-grained token needs the
-**"Make calls to Inference Providers"** permission. Without a token the app runs in **mock mode**
-and returns placeholder text, which is handy for working on the UI.
-
-**Backend** (terminal 1):
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate          # Windows: venv\Scripts\activate
-pip install -r requirements-dev.txt
-uvicorn main:app --reload --port 8000
-```
-
-**Frontend** (terminal 2):
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Open http://localhost:3000. Check the backend at http://localhost:8000/health and the
-interactive API docs at http://localhost:8000/docs.
-
-**Tests:** `cd backend && pytest -q`
-
-## Choosing a model
-
-Set `HF_MODEL` in `.env`. The default is `openai/gpt-oss-120b`: it is not gated and several
-inference providers serve it. (Mistral-7B-Instruct is no longer served by Hugging Face Inference
-Providers.) To check a model, open its page on huggingface.co and look for the "Inference
-Providers" panel. Free accounts get a small monthly inference credit; each strategy uses 7 model calls.
-
-Your token needs the **"Make calls to Inference Providers"** permission.
-
-## API
-
-`POST /generate-strategy`
-```json
-{
-  "url": "https://example.com/blog/post",
-  "content": null,
-  "brand_voice": "Friendly expert",
-  "target_audience": "Startup founders",
-  "key_message": "Ship small, ship often"
-}
-```
-Send either `url` or `content` (raw article text, for sites that block scraping).
-Returns `analysis`, `content.{linkedin,twitter,instagram}`, `analytics.{...}` and `meta`.
-
-## Deploy to Hugging Face Spaces
-
-### Free: Static Space (no backend)
-Docker Spaces need a paid PRO plan, so the free option is a **static** Space. In this mode the
-agents run in the visitor's browser with the visitor's own key, entered in the page and stored
-only in their browser. Two providers are offered:
-- **Google Gemini** (default): free key from https://aistudio.google.com/apikey.
-- **Hugging Face**: needs paid inference credits (free monthly credits are no longer offered). URL scraping isn't available, so users paste
-the article text.
-
-```bash
-cd frontend
-NEXT_PUBLIC_MODE=browser NEXT_PUBLIC_API_URL="" npm run build
-```
-Then upload the contents of `frontend/out/` to a Space created with the **Static** SDK, plus a
-`README.md` whose front matter says `sdk: static`.
-
-### PRO: Docker Space (full app)
-1. Create a Space with the **Docker** SDK.
-2. In **Settings → Variables and secrets**, add the secret `HUGGINGFACE_API_TOKEN`.
-3. Push this repository to the Space (`git push` to `https://huggingface.co/spaces/<user>/<space>`).
-
-The YAML block at the top of this README tells Spaces to build the `Dockerfile` and route to
-port 7860. To test the image locally:
-`docker build -t strategist . && docker run -p 7860:7860 --env-file .env strategist`
-
-## Troubleshooting
-
-- **422 "Could not fetch ..."**: the site blocked the scraper or the URL is wrong. Use "Paste text".
-- **502 "Model request failed"**: bad token, out of credits, or the model isn't available from
-  any provider. Check `HF_MODEL` and your token permissions.
-- **Frontend can't reach backend in dev**: the backend must run on port 8000, and `CORS_ORIGINS`
-  must include `http://localhost:3000`.
-
-## Ideas for next steps
-
-Caching results per URL, user accounts, a content calendar, and posting through each platform's API.
+## Documentation
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): components, data model, learning loop, design decisions
+- [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md): validation results, missing credentials, required platform permissions
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): Docker, configuration, operations, backups
+- [docs/BRAND_AUDIT.md](docs/BRAND_AUDIT.md): website audit behind `config/brand.yaml`
+- [docs/HF_EVALUATION.md](docs/HF_EVALUATION.md): Hugging Face models evaluated and what was adopted
+- [CLAUDE.md](CLAUDE.md): rules and conventions for working on the codebase

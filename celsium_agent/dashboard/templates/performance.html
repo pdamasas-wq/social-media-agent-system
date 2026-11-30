@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block content %}
+<h1>Performance — last {{days}} days</h1>
+<p>{% for d in [7, 30, 90] %}<a href="/performance?days={{d}}" style="margin-right:12px">{{d}} days</a>{% endfor %}</p>
+<h2>Accounts</h2><div class="table-wrap"><table><tr><th>Platform</th><th>Followers</th><th>Growth</th><th>Reach</th><th>Impressions</th><th>Days with data</th><th>Source</th></tr>
+{% for p, a in accounts.items() %}<tr><td>{{p}}</td><td>{{a.followers_end if a.followers_end is not none else "no data"}}</td><td>{{a.follower_growth if a.follower_growth is not none else "—"}}</td>
+<td>{{a.reach if a.reach is not none else "no data"}}</td><td>{{a.impressions if a.impressions is not none else "no data"}}</td><td>{{a.days_with_data}}</td><td>{{a.sources|join(", ")}}</td></tr>
+{% else %}<tr><td colspan="7" class="muted">No account metrics collected.</td></tr>{% endfor %}</table></div>
+<h2>Engagement</h2><div class="table-wrap"><table><tr><th>Platform</th><th>Posts</th><th>Engagements</th><th>Reach (sum)</th><th>ER</th></tr>
+{% for p, e in engagement.items() %}<tr><td>{{p}}</td><td>{{e.posts}}</td><td>{{e.engagements}}</td><td>{{e.reach_sum}}</td><td>{{e.engagement_rate|pct}}</td></tr>{% else %}<tr><td colspan="5" class="muted">No data.</td></tr>{% endfor %}</table></div>
+<h2>Website traffic & leads</h2>
+<p>Sessions from social: {{ traffic.website_sessions_social if traffic.website_sessions_social is not none else "no data (GA4 not connected)" }} · Leads: {{traffic.leads_total}} ({{traffic.leads_qualified}} qualified) · by platform {{traffic.leads_by_platform}}</p>
+<div class="row"><div><h2>Best publications</h2><ul>{% for p in bw.best %}<li>{{p.platform}} {{p.format}} — {{p.engagement_rate|pct}} — <a href="{{p.permalink}}">{{p.caption_excerpt[:70]}}</a></li>{% else %}<li class="muted">Not enough data.</li>{% endfor %}</ul></div>
+<div><h2>Worst publications</h2><ul>{% for p in bw.worst %}<li>{{p.platform}} {{p.format}} — {{p.engagement_rate|pct}} — <a href="{{p.permalink}}">{{p.caption_excerpt[:70]}}</a></li>{% else %}<li class="muted">Not enough data.</li>{% endfor %}</ul></div></div>
+<h2>What drives engagement (segments with n ≥ 3)</h2><div class="table-wrap"><table><tr><th>Platform</th><th>Dimension</th><th>Value</th><th>n</th><th>Mean ER</th><th>Lift vs platform</th></tr>
+{% for d in dims %}<tr><td>{{d.platform}}</td><td>{{d.dimension}}</td><td>{{d.value}}</td><td>{{d.n}}</td><td>{{d.mean_engagement_rate|pct}}</td><td>{{ "%+.0f%%"|format(d.lift_vs_platform*100) if d.lift_vs_platform is not none else "—" }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">Not enough labelled posts yet.</td></tr>{% endfor %}</table></div>
+<h2>Predicted vs actual</h2><p>{{pva.n}} settled posts · MAE {{pva.mae|pct}} · bias {{pva.bias|pct}} {% if pva.note %}<span class="muted">{{pva.note}}</span>{% endif %}</p>
+<h2>Recurring mistakes (30 days)</h2><ul>{% for m in mistakes %}<li>{{m.source}} · {{m.code}} × {{m.count}}</li>{% else %}<li class="muted">None above threshold.</li>{% endfor %}</ul>
+<p>Approval stats: {{approvals}}</p>
+{% endblock %}

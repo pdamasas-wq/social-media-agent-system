@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block content %}
+<h1>Approvals</h1>
+<p class="muted">Public publishing, paid advertising, customer replies, strategy changes and agent-instruction changes all wait here for a human decision. Your decision is recorded as <strong>{{ user }}</strong>.</p>
+{% for a in pending %}
+<div class="card"><strong>#{{a.id}} [{{a.kind}}]</strong> {{a.title}} <span class="muted">— requested by {{a.requested_by}}, {{a.requested_at|dt}}, expires {{a.expires_at|dt}}</span>
+{% set item = items.get(a.subject_id) if a.subject_type == "content_item" else None %}
+<form method="post" action="/approvals/{{a.id}}"><input type="hidden" name="csrf" value="{{csrf}}">
+{% if item %}
+<p><a href="/content/{{item.id}}">Draft #{{item.id}}</a> · {{item.platform}} / {{item.format}} / {{item.pillar}} · market {{item.market}} · brand score {{item.brand_score}} · recommended {{item.recommended_time|dt}} UTC <span class="muted">({{item.timing_basis}})</span></p>
+{% if item.title %}<p><strong>Title:</strong> {{item.title}}</p>{% endif %}
+<label>Caption (edit to approve an amended version — edits are learned from)</label>
+<textarea name="edited_caption" rows="7">{{item.caption}}</textarea>
+<p><strong>Hashtags:</strong> {{ item.hashtags|map("string")|join(" ") }} · <strong>Link:</strong> {{item.link_url}}</p>
+<details><summary>Visual brief & brand checks</summary><pre>{{ item.visual_brief|tojson(indent=1) }}</pre><pre>{{ item.brand_issues|tojson(indent=1) }}</pre></details>
+{% else %}<pre>{{ a.payload|tojson(indent=1) }}</pre>{% endif %}
+<p>Reasons (for rejections or edits):<br>{% for r in reasons %}<label style="margin-right:12px;display:inline-block;white-space:nowrap"><input type="checkbox" name="reasons" value="{{r}}"> {{r}}</label>{% endfor %}</p>
+<input type="text" name="note" placeholder="Note (optional)">
+<p><button name="action" value="approve">Approve</button> <button class="secondary" name="action" value="reject">Reject</button></p>
+</form></div>
+{% else %}<p>Nothing is waiting for approval.</p>{% endfor %}
+<h2>Recent decisions</h2>
+<div class="table-wrap"><table><tr><th>#</th><th>Kind</th><th>Title</th><th>Status</th><th>By</th><th>When</th><th>Reasons</th></tr>
+{% for a in decided %}<tr><td>{{a.id}}</td><td>{{a.kind}}</td><td>{{a.title}}</td><td class="s-{{a.status}}">{{a.status}}</td><td>{{a.decided_by}}</td><td>{{a.decided_at|dt}}</td><td>{{a.reason_codes|join(", ")}}</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,58 @@
+# Content strategy. Changes to pillars, weights, cadence or audiences are "significant strategy changes"
+# and require human approval (approval kind: strategy_change). Version-controlled in git.
+version: 1
+
+pillars:
+  architecture_design:
+    weight: 0.22
+    description: "Saunas as architectural objects: form, glass, proportion, material (Yakisugi, thermowood, black alder). Jonas, Tauras, Arc."
+  client_projects:
+    weight: 0.22
+    description: "Real builds and where they stand: Monte Styria, Marbella, West Yorkshire, Munich, Algarve, Netherlands rooftop, Willingen hotel."
+  craftsmanship_making:
+    weight: 0.16
+    description: "The Šiauliai workshop, family manufacturing since 1994, CNC detailing with hand joinery, Craft vs Thermal construction."
+  trade_professionals:
+    weight: 0.14
+    description: "For architects, designers, developers, hotels and dealers: specification, CAD/3D files, lead times, installation, Trade Access."
+  ritual_wellness:
+    weight: 0.10
+    description: "The sauna ritual — heat, cold, rest — told calmly, without health-outcome claims."
+  practical_expertise:
+    weight: 0.10
+    description: "Useful knowledge from the CELSIUM blog: planning permission (UK), delivery to remote/alpine sites, warranty, flat-pack vs pre-assembled."
+  recognition_press:
+    weight: 0.06
+    description: "BIG SEE Product Design Award 2026 (Tauras), Dezeen Showroom feature, ArchDaily catalogue. Only verified recognition."
+
+hook_types: [project_reveal, material_detail, place_story, question, number_fact, behind_the_scenes, how_to, bold_statement]
+cta_types: [book_consultation, explore_collection, read_project_story, trade_access, save_post, comment_question, none]
+
+ideas_per_day: 4
+
+# Posts per week per platform (targets the Content Strategist plans against).
+cadence_per_week:
+  instagram: 4
+  linkedin: 3
+  facebook: 3
+  pinterest: 7
+  tiktok: 2
+  youtube: 1
+
+# Platform -> primary audience emphasis
+platform_audiences:
+  linkedin: [architects, interior_designers, developers, hotels, spa_operators, dealers]
+  instagram: [luxury_homeowners, architects, interior_designers]
+  pinterest: [luxury_homeowners, interior_designers]
+  facebook: [luxury_homeowners]
+  tiktok: [luxury_homeowners]
+  youtube: [luxury_homeowners, hotels]
+
+website_links:
+  consultation: https://celsiumwellness.com/contact-us/
+  products: https://celsiumwellness.com/products/
+  projects: https://celsiumwellness.com/client-projects/
+  bespoke: https://celsiumwellness.com/bespoke-solutions/
+  trade: https://celsiumwellness.com/partner/
+  design_build: https://celsiumwellness.com/design-build/
+  blog: https://celsiumwellness.com/blog/

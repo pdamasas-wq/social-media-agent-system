@@ -1,0 +1,50 @@
+# Competitors to monitor using AUTHORISED or PUBLIC data only:
+#  - public website pages (robots.txt respected, low frequency, identified user agent)
+#  - Instagram Business Discovery (official Graph API, needs CELSIUM's own IG token)
+#  - YouTube Data API public channel statistics (needs YOUTUBE_API_KEY)
+# No scraping of social platforms. `website: null` means the official domain is not verified yet —
+# fill it in by hand; the agent will not guess.
+# Instagram/YouTube handles are left null until verified by a person.
+
+competitors:
+  - name: KLAFS
+    website: https://www.klafs.com
+    # klafs.com geo-redirects by visitor location (to klafsusa.com from the US); ?lgchange=1 serves the international site.
+    pages: ["/?lgchange=1", "/sauna"]
+    instagram: null
+    youtube_channel_id: null
+    notes: "German premium sauna/spa manufacturer (est. 1952 per klafs.com)."
+  - name: Saunum
+    website: https://www.saunum.com
+    # saunum.com geo-redirects (e.g. to us.saunum.com from the US). The snapshot reflects the server's region.
+    pages: ["/"]
+    instagram: null
+    youtube_channel_id: null
+    notes: "Estonian sauna heater maker (air-blending technology). Adjacent rather than direct competitor."
+  - name: Alpha Wellness Sensations
+    website: https://www.alphawellnesssensations.com
+    pages: ["/"]
+    instagram: null
+    youtube_channel_id: null
+    notes: "Design-build wellness manufacturer; strong architect-channel presence (ArchDaily, Archello)."
+  - name: Auroom
+    website: null
+    pages: ["/"]
+    instagram: null
+    youtube_channel_id: null
+    notes: "Official domain NOT verified during setup (search returned only retailers). Described by retailers as Thermory's premium sauna brand — unverified."
+  - name: Iglucraft
+    website: https://iglucraft.com
+    pages: ["/"]
+    instagram: null
+    youtube_channel_id: null
+    notes: "Estonian maker of Iglusauna outdoor saunas."
+  - name: Finnmark Sauna
+    website: https://finnmarksauna.com
+    pages: ["/", "/blogs/finnmark-blog"]
+    instagram: null
+    youtube_channel_id: null
+    notes: "UK home & bespoke sauna company (est. 2016 per finnmarksauna.com). Direct UK competitor."
+
+# Emerging brands are proposed by the Competitor Intelligence Agent and added here only after approval.
+emerging_candidates: []

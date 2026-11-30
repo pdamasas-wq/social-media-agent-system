@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}CELSIUM Growth Agent{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F4EF;--surface:#FFFFFF;--ink:#14110F;--muted:#68655F;--line:#E3DDD4;--accent:#5E0F17;--accent-2:#800116;--sand:#DBC9B9;
+--ok:#1E6B47;--warn:#8A5A00;--bad:#A3192B}
+@media (prefers-color-scheme:dark){:root{--bg:#14110F;--surface:#1F1B18;--ink:#F2EEE8;--muted:#B5ADA3;--line:#3A332E;--accent:#E3A7AE;--accent-2:#F0B9BF;--sand:#5A4A3E;--ok:#6FCF9F;--warn:#E8B860;--bad:#F08A96}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Manrope,system-ui,sans-serif}
+header{background:var(--surface);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+header .brand{font-weight:700;letter-spacing:.18em;color:var(--accent)}
+nav a{color:var(--muted);text-decoration:none;margin-right:16px;font-weight:500}nav a:hover{color:var(--ink)}
+main{max-width:1200px;margin:0 auto;padding:24px 16px}
+h1{font-size:24px;font-weight:600;margin:4px 0 18px}h2{font-size:18px;font-weight:600;margin:28px 0 10px}h3{font-size:16px;margin:20px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px}
+.tile .v{font-size:26px;font-weight:600}.tile .l{color:var(--muted);font-size:13px}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--surface)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}th{color:var(--muted);font-weight:600}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line)}
+.s-ok,.s-succeeded,.s-approved,.s-published,.s-active{color:var(--ok)}.s-missing_credentials,.s-partial,.s-pending,.s-in_review,.s-candidate,.s-validated,.s-proposed{color:var(--warn)}
+.s-failed,.s-error,.s-rejected,.s-auth_failed,.s-unreachable,.s-billing_required,.s-permission_missing{color:var(--bad)}
+button,.btn{font:inherit;background:var(--accent);color:#fff;border:0;border-radius:4px;padding:7px 14px;cursor:pointer}
+@media (prefers-color-scheme:dark){button,.btn{color:#14110F}}
+button.secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}
+textarea,input[type=text],input[type=number],select{font:inherit;width:100%;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}
+pre{white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:4px;font-size:13px}
+.muted{color:var(--muted)}.warn{border-left:3px solid var(--warn);padding-left:10px}a{color:var(--accent-2)}
+.row{display:flex;gap:16px;flex-wrap:wrap}.row>*{flex:1;min-width:280px}
+</style>
+</head>
+<body>
+<header><span class="brand">CELSIUM</span>
+<nav><a href="/">Overview</a><a href="/approvals">Approvals</a><a href="/content">Content</a><a href="/performance">Performance</a>
+<a href="/competitors">Competitors</a><a href="/experiments">Experiments</a><a href="/instructions">Agent instructions</a><a href="/reports">Reports</a></nav>
+<span class="muted" style="margin-left:auto">{{ user }}</span></header>
+<main>{% block content %}{% endblock %}</main>
+</body></html>

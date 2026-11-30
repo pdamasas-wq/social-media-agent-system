@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}
+<h1>Content</h1>
+<p>{% for s in ["", "in_review", "approved", "rejected", "published", "failed"] %}<a href="/content?status={{s}}" style="margin-right:12px">{{ s or "all" }}</a>{% endfor %}</p>
+<div class="table-wrap"><table><tr><th>#</th><th>Created</th><th>Platform</th><th>Pillar</th><th>Topic</th><th>Status</th><th>Brand</th><th>Predicted ER</th></tr>
+{% for i in items %}<tr><td><a href="/content/{{i.id}}">{{i.id}}</a></td><td>{{i.created_at|dt}}</td><td>{{i.platform}} / {{i.format}}</td><td>{{i.pillar}}</td><td>{{i.topic}}</td>
+<td class="s-{{i.status}}">{{i.status}}</td><td>{{i.brand_score}}</td><td>{{i.predicted_engagement_rate|pct}}</td></tr>
+{% else %}<tr><td colspan="8" class="muted">No content yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

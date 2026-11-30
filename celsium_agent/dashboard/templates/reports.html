@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block content %}
+<h1>Reports</h1><ul>{% for r in reports %}<li><a href="/reports/{{r.id}}">{{r.kind|capitalize}} — {{r.period_start}}{% if r.period_end != r.period_start %} to {{r.period_end}}{% endif %}</a> <span class="muted">{{r.created_at|dt}}</span></li>{% else %}<li class="muted">No reports yet.</li>{% endfor %}</ul>
+{% endblock %}

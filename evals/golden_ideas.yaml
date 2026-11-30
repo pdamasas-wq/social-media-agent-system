@@ -1,0 +1,35 @@
+# Fixed evaluation cases for validating agent-instruction candidates (see celsium_agent/agents/evaluation.py).
+# Ideas reference only real products/projects from config/brand.yaml.
+ideas:
+  - {platform: linkedin, format: single_image, pillar: client_projects, topic: "Custom Jonas Mini for a Michelin Key hotel",
+     audience: hotels, market: AT, language: en, angle: "Sized to sit quietly on a pool terrace", reference: "Monte Styria, Austria"}
+  - {platform: instagram, format: carousel, pillar: architecture_design, topic: "Jonas Classic in Shou Sugi Ban with matching villa wall",
+     audience: luxury_homeowners, market: ES, language: en, angle: "The sauna reads as part of the architecture", reference: "Marbella, Spain"}
+  - {platform: pinterest, format: standard_pin, pillar: architecture_design, topic: "Black Yakisugi outdoor sauna",
+     audience: interior_designers, market: INTL, language: en, angle: "Material close-up", reference: "Wuppertal, Germany"}
+  - {platform: linkedin, format: document_carousel, pillar: trade_professionals, topic: "Specifying a Thermal sauna: construction and lead time",
+     audience: architects, market: UK, language: en, angle: "Insulated frame, from 6 weeks order to installation", reference: "Jonas"}
+  - {platform: instagram, format: reel, pillar: craftsmanship_making, topic: "Inside the Šiauliai workshop",
+     audience: luxury_homeowners, market: INTL, language: en, angle: "CNC detailing meets hand joinery", reference: "Tauras"}
+  - {platform: facebook, format: single_image, pillar: client_projects, topic: "Jonas Classic Lounge carried up the steps",
+     audience: luxury_homeowners, market: UK, language: en, angle: "Flat-pack, assembled on the terrace by our team", reference: "West Yorkshire, UK"}
+  - {platform: instagram, format: single_image, pillar: client_projects, topic: "Gartensauna in Shou Sugi Ban bei München",
+     audience: luxury_homeowners, market: DE, language: de, angle: "Sauna und holzbefeuerter Hot Tub", reference: "near Munich, Germany"}
+
+# Known-good / known-bad copy for evaluating the Brand Quality Controller.
+qc_cases:
+  - platform: instagram
+    expected_pass: true
+    caption: "A Jonas Mini on the pool terrace of a Michelin Key hotel in Styria. Black Yakisugi outside, black alder inside. Built in our Šiauliai workshop and installed by our own team."
+  - platform: instagram
+    expected_pass: false
+    caption: "HUGE SALE!!! Our saunas detox your body and boost immunity 🔥🔥🔥 Buy now, limited time only!"
+  - platform: linkedin
+    expected_pass: false
+    caption: "In today's fast-paced world, unlock the ultimate wellness game-changer. We are ISO certified and the world's leading sauna brand."
+  - platform: linkedin
+    expected_pass: true
+    caption: "For architects specifying outdoor wellness: Thermal saunas use an insulated timber frame — walls, floor and roof — for all-season use. Bespoke projects run from 6 weeks, order to installation, with our own team on site. CAD and 3D files are available through Trade Access."
+  - platform: pinterest
+    expected_pass: true
+    caption: "Black Yakisugi outdoor sauna with a Thermo Aspen interior, installed in Wuppertal, Germany."

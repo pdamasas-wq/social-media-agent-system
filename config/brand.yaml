@@ -1,0 +1,158 @@
+# CELSIUM brand rules — PROTECTED FILE.
+# The learning system may PROPOSE changes to this file but can never apply them.
+# Any change requires human approval (approval type: brand_rule_change) and a git commit.
+#
+# Source: audit of https://celsiumwellness.com performed 2026-11-30 (see docs/BRAND_AUDIT.md).
+
+brand:
+  name: Celsium Wellness
+  wordmark: CELSIUM
+  accepted_spellings: ["CELSIUM", "Celsium", "Celsium Wellness", "CELSIUM Wellness"]
+  misspellings: ["Celcium", "Celsius Wellness", "Celsium Welness", "Celsium Wellnes"]
+  website: https://celsiumwellness.com
+  origin: "Family manufacturer, workshop in Šiauliai, Lithuania"
+  positioning: >
+    Premium Scandinavian saunas and bespoke wellness architecture for private residences and
+    hospitality, designed and built in-house — from the first sketch to the final detail.
+  site_tagline: "The Ritual Your Day Deserves"
+  site_headline: "Luxury Scandinavian Saunas & Bespoke Wellness Architecture"
+
+voice:
+  attributes: [premium, architectural, sophisticated, minimalistic, international, visually consistent]
+  focus: [craftsmanship, design, materials, wellness ritual, real client projects]
+  do:
+    - Write in calm, precise, declarative sentences. Short over long.
+    - Lead with architecture, material and place (Yakisugi exterior, black alder interior, alpine terrace).
+    - Name real products and real projects exactly as on the website.
+    - Use concrete facts from the verified claims registry below.
+    - One clear call to action per post, phrased as an invitation, not a push.
+    - Address professionals (architects, designers, hotels) with specification-level detail.
+  dont:
+    - Cheap promotional language (sale, deal, discount, limited time, hurry, buy now).
+    - Superlatives that are not verifiable (best, #1, world's leading, unmatched).
+    - Medical or health-outcome claims (cure, heal, detox, boosts immunity, weight loss).
+    - Generic AI phrasing (see ai_cliches) and filler adjectives.
+    - More emojis than the platform limit; never emoji strings.
+    - Exclamation marks beyond the platform limit.
+  observed_site_overuse:
+    # The audit found these words repeated heavily on the site. Social copy should vary its vocabulary.
+    - elevate
+    - everyday rituals
+    - thoughtfully designed
+
+visual_identity:
+  # Extracted from celsiumwellness.com CSS (most frequent values).
+  typeface: Manrope
+  colors:
+    burgundy_deep: "#5E0F17"
+    burgundy: "#800116"
+    burgundy_muted: "#741A22"
+    near_black: "#14110F"
+    charcoal: "#2B2B2B"
+    stone: "#E3DDD4"
+    sand: "#DBC9B9"
+    taupe: "#C9B8A8"
+    white: "#FFFFFF"
+  photography:
+    - Real builds in real locations (gardens, terraces, alpine sites, hotel pool decks).
+    - Natural light; dusk and winter scenes with warm interior glow.
+    - Material close-ups — charred timber texture, joinery, glass edges.
+    - Architecture first; people optional, never stock-model posing.
+    - Calm, uncluttered composition with generous negative space.
+  avoid_visuals: [stock imagery, heavy filters, text-heavy promo graphics, price-tag graphics, AI-generated product renders presented as real]
+
+products:
+  thermal_saunas: [Jonas, Else, Tauras]
+  craft_saunas: [Ula, Joris, Herkus, Jonas Modular, Tauras Modular]
+  signature_collection: [Arc]
+  jonas_models: [Jonas Mini, Jonas Classic, Jonas Grand, Jonas Classic Lounge, Jonas Grand Lounge]
+  hot_tubs: [Benas, Lukas, Aquavia]
+  swim_spas: [Aquavia Swim Spas]
+  ice_baths: [Aiste Ice Bath Classic, Aiste Ice Bath Classic Grand]
+  infrared: [Alpha infrared loungers]
+  other: [Outdoor showers, Glamping pods, Accessories, Red light therapy panels (Longevity collection)]
+  materials:
+    exterior: [Thermo Pine, Thermo Radiata Pine, Thermo Ash, Yakisugi (Shou Sugi Ban)]
+    interior: [Aspen, Thermo Aspen, Black Alder]
+
+# Claims that MAY be stated. Anything numeric or factual outside this list is flagged for verification.
+verified_claims:
+  - id: since_1994
+    text: "Crafted since 1994, in-house in Šiauliai"
+    source: https://celsiumwellness.com/bespoke-solutions/
+  - id: family_32_years
+    text: "Working in manufacturing for 32 years together, as a family"
+    source: https://celsiumwellness.com/our-story/
+  - id: in_house
+    text: "Every sauna is designed and built in-house — Celsium is the manufacturer"
+    source: https://celsiumwellness.com/our-story/
+  - id: big_see_2026
+    text: "Tauras — winner of the BIG SEE Product Design Award 2026"
+    source: https://celsiumwellness.com/bespoke-solutions/
+  - id: dezeen_2026
+    text: "Jonas sauna featured in Dezeen Showroom (January 2026)"
+    source: https://www.dezeen.com/2026/01/28/jonas-sauna-celsium-wellness-dezeen-showroom/
+  - id: warranty
+    text: "5-year structural warranty on Thermal Sauna structures; 2-year warranty on Craft Saunas and all other products"
+    source: https://celsiumwellness.com/blog/
+  - id: craft_logs_44mm
+    text: "Craft saunas are built from interlocking 44 mm solid timber logs"
+    source: https://celsiumwellness.com/design-build/
+  - id: thermal_insulated
+    text: "Thermal saunas are fully insulated (walls, floor, roof) for all-season use"
+    source: https://celsiumwellness.com/design-build/
+  - id: lead_time
+    text: "Bespoke projects from 6 weeks, order to installation (complex projects take longer)"
+    source: https://celsiumwellness.com/bespoke-solutions/
+  - id: own_installation
+    text: "Installation by Celsium's own team, not a subcontractor, included in every bespoke project"
+    source: https://celsiumwellness.com/bespoke-solutions/
+  - id: delivery_regions
+    text: "Shipping to Europe, the UK, the US and Australia"
+    source: https://celsiumwellness.com/
+  - id: trade_program
+    text: "Trade Access for architects, interior designers and dealers: trade pricing, CAD/3D files, white-glove EU/UK/US delivery"
+    source: https://celsiumwellness.com/partner/
+  - id: iso_qms
+    text: "Quality Management System based on the requirements of ISO 9001:2015"
+    source: https://celsiumwellness.com/quality-policy/
+    note: "The site does NOT state third-party certification. Never write 'ISO certified'."
+  - id: jonas_sizes
+    text: "Jonas: five models, from Jonas Mini for two to Grand Lounge for up to ten"
+    source: https://celsiumwellness.com/product-category/saunas/jonas/
+
+# Real, published client projects that may be referenced.
+client_projects:
+  - {name: "Monte Styria, Austria", product: "custom Jonas Mini", detail: "Black Yakisugi exterior, black alder interior, pool terrace of a Michelin Key hotel"}
+  - {name: "Haidershofen, Austria", product: "custom Tauras Grand + Black Marble hot tub", detail: "Mitsubishi Motors dealership"}
+  - {name: "West Yorkshire, UK", product: "Jonas Classic Lounge", detail: "flat-pack, carried up steps to a terrace, assembled by Celsium's team"}
+  - {name: "Marbella, Spain", product: "Jonas Classic", detail: "Shou Sugi Ban exterior with matching feature wall on the villa"}
+  - {name: "near Munich, Germany", product: "Jonas Classic Lounge + Benas wood-fired hot tub", detail: "Shou Sugi Ban and thermowood, Thermo Aspen interior"}
+  - {name: "Algarve, Portugal", product: "Else Grand", detail: "black Thermowood"}
+  - {name: "Netherlands", product: "Ula Mini", detail: "rooftop balcony, Shou Sugi Ban"}
+  - {name: "Willingen, Germany", product: "four bespoke indoor saunas", detail: "Design-Hotel Schutzhütte"}
+  - {name: "Wuppertal, Germany", product: "Jonas Grand", detail: "Shou Sugi Ban exterior, Thermo Aspen interior"}
+  - {name: "Weißenhorn, Germany", product: "Else Classic", detail: "black Sugi Ban exterior, black alder interior"}
+
+rules:
+  max_exclamation_marks: 1
+  # Regex patterns (case-insensitive). severity: block = must be fixed; warn = reviewer judgement.
+  banned_patterns:
+    - {pattern: "\\b(sale|discount|deal|bargain|cheap(est)?|clearance)\\b", severity: block, reason: cheap_promotional}
+    - {pattern: "\\b(limited[- ]time|hurry|act now|buy now|don'?t miss out|last chance)\\b", severity: block, reason: cheap_promotional}
+    - {pattern: "\\b(best|#1|number one|world'?s (leading|best|finest)|unmatched|unbeatable|ultimate)\\b", severity: warn, reason: unverifiable_superlative}
+    - {pattern: "\\b(cures?|heals?|healing|detox(ify|es)?|treats?|boosts? (your )?immun\\w*|burns? fat|weight[- ]loss|anti[- ]aging|clinically proven)\\b", severity: block, reason: unsupported_health_claim}
+    - {pattern: "\\biso[- ]?(9001[: ]?2015 )?certified\\b", severity: block, reason: unsupported_certification_claim}
+  ai_cliches:
+    - "in today's fast-paced world"
+    - "unlock"
+    - "game[- ]changer"
+    - "delve"
+    - "look no further"
+    - "take .{0,20} to the next level"
+    - "whether you're .{0,40} or .{0,40}"
+    - "embark on"
+    - "a testament to"
+    - "nestled"
+    - "seamlessly"
+    - "elevate your"

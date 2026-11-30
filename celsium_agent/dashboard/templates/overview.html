@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block content %}
+<h1>Overview</h1>
+{% for w in warnings %}<p class="warn">{{ w }}</p>{% endfor %}
+<div class="tiles">{% for label, value in tiles.items() %}<div class="tile"><div class="v">{{ value }}</div><div class="l">{{ label }}</div></div>{% endfor %}</div>
+<div class="row">
+<div class="card"><h2 style="margin-top:0">Run now</h2>
+{% for k in ["daily","weekly","integrations","competitors"] %}<form method="post" action="/run/{{k}}" style="display:inline"><input type="hidden" name="csrf" value="{{csrf}}"><button class="secondary">{{ k|capitalize }}</button></form> {% endfor %}
+<p class="muted">Runs in the background; results appear under Reports and Workflow runs.</p>
+<h3>Latest reports</h3>
+<p>{% if daily %}<a href="/reports/{{daily.id}}">Daily — {{ daily.period_end }}</a>{% else %}No daily report yet.{% endif %}<br>
+{% if weekly %}<a href="/reports/{{weekly.id}}">Weekly — {{ weekly.period_start }} to {{ weekly.period_end }}</a>{% else %}No weekly report yet.{% endif %}</p></div>
+<div class="card"><h2 style="margin-top:0">Engagement (30 days)</h2>
+<div class="table-wrap"><table><tr><th>Platform</th><th>Posts</th><th>Engagements</th><th>ER</th></tr>
+{% for p, e in engagement.items() %}<tr><td>{{p}}</td><td>{{e.posts}}</td><td>{{e.engagements}}</td><td>{{e.engagement_rate|pct}}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">No post metrics yet — connect platform APIs (see Integrations).</td></tr>{% endfor %}</table></div></div>
+</div>
+<h2>Integrations</h2>
+<div class="table-wrap"><table><tr><th>Integration</th><th>Status</th><th>Detail</th><th>Missing</th><th>Checked</th></tr>
+{% for name, r in status.items() %}<tr><td>{{name}}</td><td class="s-{{r.status}}">{{r.status}}</td><td>{{r.detail}}</td><td>{{ r.missing|join(", ") }}</td><td>{{ r.checked_at|dt }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">Not checked yet — press “Integrations” above.</td></tr>{% endfor %}</table></div>
+<h2>Workflow runs</h2>
+<div class="table-wrap"><table><tr><th>#</th><th>Kind</th><th>Status</th><th>Started</th><th>Steps</th></tr>
+{% for r in runs %}<tr><td>{{r.id}}</td><td>{{r.kind}}</td><td class="s-{{r.status}}">{{r.status}}</td><td>{{r.started_at|dt}}</td>
+<td>{% for s in r.steps %}<span class="badge s-{{s.status}}" title="{{s.detail}}">{{s.name}}</span> {% endfor %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

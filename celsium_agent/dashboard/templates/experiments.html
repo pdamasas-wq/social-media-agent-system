@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}
+<h1>Experiments (A/B tests)</h1>
+<p class="muted">Proposed tests need approval (Approvals page) before the Content Strategist assigns posts to variants. Evaluated with a two-proportion z-test on engagements / reach.</p>
+<div class="table-wrap"><table><tr><th>#</th><th>Name</th><th>Platform</th><th>Variable</th><th>Variants</th><th>Status</th><th>Result</th></tr>
+{% for e in experiments %}<tr><td>{{e.id}}</td><td>{{e.name}}<br><span class="muted">{{e.hypothesis}}</span></td><td>{{e.platform}}</td><td>{{e.variable}}</td>
+<td>A: {{e.variants.A}}<br>B: {{e.variants.B}}</td><td class="s-{{e.status}}">{{e.status}}</td><td><pre>{{ e.result|tojson(indent=1) }}</pre></td></tr>
+{% else %}<tr><td colspan="7" class="muted">No experiments yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

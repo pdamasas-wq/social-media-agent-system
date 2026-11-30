@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<div class="card">{{ report.content_md|md }}</div>
+{% if run %}<h2>Workflow run #{{run.id}} — <span class="s-{{run.status}}">{{run.status}}</span></h2>
+<div class="table-wrap"><table><tr><th>Step</th><th>Status</th><th>Detail</th><th>ms</th></tr>{% for s in run.steps %}<tr><td>{{s.name}}</td><td class="s-{{s.status}}">{{s.status}}</td><td>{{s.detail}}</td><td>{{s.duration_ms}}</td></tr>{% endfor %}</table></div>{% endif %}
+{% endblock %}
