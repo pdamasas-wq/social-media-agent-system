@@ -1,27 +1,10 @@
-import { useState } from 'react';
+import CopyButton from './CopyButton';
 
 const PLATFORMS = [
   { key: 'linkedin', label: 'LinkedIn', cls: 'li' },
   { key: 'twitter', label: 'Twitter / X', cls: 'tw' },
   { key: 'instagram', label: 'Instagram', cls: 'ig' },
 ];
-
-function CopyButton({ text }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <button
-      type="button"
-      className="copy"
-      onClick={async () => {
-        await navigator.clipboard.writeText(text);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
-      }}
-    >
-      {copied ? 'Copied' : 'Copy'}
-    </button>
-  );
-}
 
 export default function ResultsDisplay({ results }) {
   if (!results) return null;

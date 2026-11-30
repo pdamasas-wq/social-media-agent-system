@@ -23,7 +23,7 @@ export const PROVIDERS = {
 };
 
 const HF_URL = 'https://router.huggingface.co/v1/chat/completions';
-const HF_MODEL = process.env.NEXT_PUBLIC_HF_MODEL || 'openai/gpt-oss-120b';
+export const HF_MODEL = process.env.NEXT_PUBLIC_HF_MODEL || 'openai/gpt-oss-120b';
 // Tried in order; a model that no longer exists (404) falls through to the next.
 const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
 const GEMINI_URL = (m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
@@ -75,7 +75,7 @@ async function callHF({ key, system, user, temperature, maxTokens }) {
   return text;
 }
 
-function makeCaller(provider, key) {
+export function makeCaller(provider, key) {
   let geminiIdx = 0;
   return async function chat(opts) {
     let lastErr;

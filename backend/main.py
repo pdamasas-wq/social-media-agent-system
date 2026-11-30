@@ -11,6 +11,10 @@ from pydantic import BaseModel, Field, model_validator
 
 from agents import AnalyticsAgent, ChiefEditorAgent, InstagramAgent, LinkedInAgent, TwitterAgent
 from agents.base import LLMError
+from campaign.agents import CampaignStrategistAgent, CommunityManagerAgent, GrowthMonitorAgent, PlatformCampaignAgent
+from campaign.metrics import compute_kpis, kpi_table
+from campaign.platforms import PLATFORMS as CAMPAIGN_PLATFORMS
+from campaign.utm import slugify, utm_links
 from utils import config
 from utils.scraper import ScrapeError, scrape_blog_content
 
@@ -93,6 +97,96 @@ async def generate_strategy(req: StrategyRequest):
         "analytics": dict(zip(PLATFORMS, reviews)),
         "meta": {"model": config.HF_MODEL, "mock": config.MOCK_LLM, "source_chars": len(content)},
     }
+
+
+# ---------------------------------------------------------------- organic growth campaigns
+
+class CampaignRequest(BaseModel):
+    business: str = Field(..., min_length=1, description="Brand or company name and what it is")
+    offer: str = Field(..., min_length=1, description="Product/service to grow traffic for")
+    target_audience: str = Field(..., min_length=1)
+    brand_voice: str = Field(..., min_length=1)
+    goal: str = Field("Grow organic reach and website traffic")
+    website: str = ""
+    platforms: list[str] = Field(default_factory=lambda: list(CAMPAIGN_PLATFORMS))
+    weeks: int = Field(4, ge=1, le=12)
+    posts_per_week: int = Field(3, ge=1, le=14)
+    language: str = "English"
+
+    @model_validator(mode="after")
+    def known_platforms(self):
+        unknown = [p for p in self.platforms if p not in CAMPAIGN_PLATFORMS]
+        if unknown:
+            raise ValueError(f"Unknown platforms: {', '.join(unknown)}. Choose from: {', '.join(CAMPAIGN_PLATFORMS)}")
+        if not self.platforms:
+            raise ValueError("Pick at least one platform.")
+        self.platforms = list(dict.fromkeys(self.platforms))
+        return self
+
+
+class PlatformMetrics(BaseModel):
+    platform: str
+    followers: int = Field(0, ge=0)
+    new_followers: int = Field(0, ge=0)
+    posts: int = Field(0, ge=0)
+    reach: int = Field(0, ge=0)
+    engagements: int = Field(0, ge=0, description="Likes + comments + shares + saves")
+    link_clicks: int = Field(0, ge=0)
+
+
+class ReviewRequest(BaseModel):
+    goal: str = "Grow organic reach and website traffic"
+    language: str = "English"
+    notes: str = ""
+    metrics: list[PlatformMetrics] = Field(..., min_length=1)
+
+
+@app.get("/platforms")
+def platforms():
+    return {k: {"name": v["name"], "formats": v["formats"]} for k, v in CAMPAIGN_PLATFORMS.items()}
+
+
+@app.post("/campaign")
+async def create_campaign(req: CampaignRequest):
+    """Strategist -> one calendar agent per network + community manager (in parallel)."""
+    try:
+        strategy = await asyncio.to_thread(CampaignStrategistAgent().plan, req)
+        campaign_name = req.business + " organic"
+        links = utm_links(req.website, req.platforms, campaign_name)
+        calendars, playbook = await asyncio.gather(
+            asyncio.gather(*[
+                asyncio.to_thread(PlatformCampaignAgent(p).calendar, req, strategy, links.get(p, ""))
+                for p in req.platforms
+            ]),
+            asyncio.to_thread(CommunityManagerAgent().playbook, req, strategy),
+        )
+    except LLMError as exc:
+        log.exception("LLM failure")
+        raise HTTPException(status_code=502, detail=f"Model request failed: {exc}")
+
+    return {
+        "strategy": strategy,
+        "calendars": dict(zip(req.platforms, calendars)),
+        "community": playbook,
+        "tracking_links": links,
+        "meta": {
+            "model": config.HF_MODEL, "mock": config.MOCK_LLM, "utm_campaign": slugify(campaign_name),
+            "platforms": req.platforms, "weeks": req.weeks,
+        },
+    }
+
+
+@app.post("/campaign/review")
+async def review_campaign(req: ReviewRequest):
+    """Compute KPIs from the numbers, then the monitor agent explains them and plans next week."""
+    rows = [m.model_dump() for m in req.metrics]
+    kpis, totals = compute_kpis(rows)
+    try:
+        review = await asyncio.to_thread(GrowthMonitorAgent().review, req.goal, req.language, kpi_table(kpis), req.notes)
+    except LLMError as exc:
+        log.exception("LLM failure")
+        raise HTTPException(status_code=502, detail=f"Model request failed: {exc}")
+    return {"kpis": kpis, "totals": totals, "review": review, "meta": {"model": config.HF_MODEL, "mock": config.MOCK_LLM}}
 
 
 # Serve the exported Next.js site if it exists (used in the Docker / HF Spaces build).

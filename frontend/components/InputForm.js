@@ -1,71 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { BROWSER_MODE } from '../lib/mode';
-import { PROVIDERS } from '../lib/agents';
 
-const keyName = (provider) => `api_key_${provider}`;
 const FIELDS = [
   { name: 'brandVoice', label: 'Brand voice', placeholder: 'e.g. Friendly, expert, a little witty' },
   { name: 'targetAudience', label: 'Target audience', placeholder: 'e.g. Early-stage SaaS founders' },
 ];
 
-function readSaved(name) {
-  try { return localStorage.getItem(name) || ''; } catch { return ''; }
-}
-function writeSaved(name, value) {
-  try { value ? localStorage.setItem(name, value) : localStorage.removeItem(name); } catch {}
-}
-
 export default function InputForm({ onSubmit, disabled }) {
   const [mode, setMode] = useState(BROWSER_MODE ? 'text' : 'url');
-  const [form, setForm] = useState({ url: '', content: '', brandVoice: '', targetAudience: '', keyMessage: '', token: '' });
-  const [remember, setRemember] = useState(true);
-  const [provider, setProvider] = useState('gemini');
-  const info = PROVIDERS[provider];
-
-  useEffect(() => {
-    if (!BROWSER_MODE) return;
-    const p = readSaved('provider') === 'hf' ? 'hf' : 'gemini';
-    setProvider(p);
-    setForm((f) => ({ ...f, token: readSaved(keyName(p)) }));
-  }, []);
-
-  const pickProvider = (p) => {
-    setProvider(p);
-    setForm((f) => ({ ...f, token: readSaved(keyName(p)) }));
-  };
+  const [form, setForm] = useState({ url: '', content: '', brandVoice: '', targetAudience: '', keyMessage: '' });
 
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
   const submit = (e) => {
     e.preventDefault();
-    if (BROWSER_MODE) {
-      writeSaved(keyName(provider), remember ? form.token.trim() : '');
-      writeSaved('provider', provider);
-    }
-    onSubmit({ ...form, provider, token: form.token.trim(), url: mode === 'url' ? form.url : '', content: mode === 'text' ? form.content : '' });
+    onSubmit({ ...form, url: mode === 'url' ? form.url : '', content: mode === 'text' ? form.content : '' });
   };
 
   return (
     <form onSubmit={submit} className="card form">
-      {BROWSER_MODE && (
-        <div className="token-box">
-          <div className="tabs" role="tablist" aria-label="AI provider">
-            {Object.entries(PROVIDERS).map(([id, p]) => (
-              <button key={id} type="button" className={provider === id ? 'tab active' : 'tab'} onClick={() => pickProvider(id)}>{p.label}</button>
-            ))}
-          </div>
-          <label><span>{info.keyLabel}</span>
-            <input type="password" name="token" value={form.token} onChange={change} required autoComplete="off" placeholder={info.placeholder} />
-          </label>
-          <p className="hint">
-            <a href={info.keyUrl} target="_blank" rel="noreferrer">Get a key</a>. {info.keyHelp} The key is sent only to the provider, never to us.
-          </p>
-          <label className="check">
-            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-            <span>Remember on this device</span>
-          </label>
-        </div>
-      )}
-
       {!BROWSER_MODE && (
         <div className="tabs" role="tablist">
           <button type="button" className={mode === 'url' ? 'tab active' : 'tab'} onClick={() => setMode('url')}>Blog URL</button>

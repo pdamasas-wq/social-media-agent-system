@@ -7,8 +7,30 @@ sdk: docker
 app_port: 7860
 ---
 
-# Multi-Agent Social Media Content Strategist
+# Social Media Growth Agents
 
+A team of AI agents that plans and monitors **organic** (unpaid) growth across all major social
+networks: LinkedIn, Twitter/X, Instagram, Facebook, TikTok, YouTube, Pinterest and Threads.
+The app has three tabs.
+
+## 1. Organic campaign
+1. **Campaign Strategist** sets the big idea, content pillars, each network's role in the funnel,
+   the traffic plan, keywords/hashtags, weekly KPI targets and campaign phases.
+2. **One specialist agent per selected network** (in parallel) writes a ready-to-post,
+   week-by-week calendar using that network's organic playbook (formats, hooks, link placement,
+   best times) plus network-specific growth tactics.
+3. **Community Manager** (in parallel) writes the engagement routine, reply templates,
+   collaboration outreach, a UGC challenge and cross-posting rules.
+4. **UTM tracking links** per network (`utm_medium=organic_social`) so Google Analytics shows
+   how much website traffic each network brings.
+
+## 2. Performance monitor
+Enter each network's weekly numbers (followers, new followers, posts, reach, engagements, link
+clicks). Engagement rate, CTR, follower growth and reach per post are calculated in code, then the
+**Growth Monitor** agent diagnoses each network, says where to shift effort, proposes experiments
+and flags alerts. Run it weekly and feed its advice into the next campaign.
+
+## 3. Post from article
 Turn one blog post into LinkedIn, Twitter/X and Instagram content. Five agents work in a pipeline:
 
 1. **Chief Editor** reads the article and writes a strategic brief.
@@ -24,12 +46,16 @@ Frontend: Next.js (Pages Router), exported as a static site that FastAPI serves 
 backend/
   agents/        base.py (shared LLM + retry logic), chief_editor, platform_agent,
                  linkedin/twitter/instagram agents, analytics_agent
+  campaign/      platforms.py (network playbooks), agents.py (strategist, per-network,
+                 community manager, growth monitor), metrics.py (KPI math), utm.py
   utils/         config.py (env settings), scraper.py (URL -> article text)
   tests/         pytest suite (runs in mock mode, no token needed)
-  main.py        FastAPI app: POST /generate-strategy, GET /health
+  main.py        FastAPI app: POST /campaign, POST /campaign/review, GET /platforms,
+                 POST /generate-strategy, GET /health
 frontend/
   components/    InputForm, ResultsDisplay, LoadingSpinner
   lib/api.js     calls the backend
+  lib/agents.js, lib/campaign.js   the same agents in the browser (static Space mode)
   pages/         index.js, _app.js
 Dockerfile       single-container build for Hugging Face Spaces
 ```
@@ -77,6 +103,32 @@ Providers" panel. Free accounts get a small monthly inference credit; each strat
 Your token needs the **"Make calls to Inference Providers"** permission.
 
 ## API
+
+`POST /campaign`
+```json
+{
+  "business": "Duonos namai, family bakery in Vilnius",
+  "offer": "Online sourdough orders with delivery",
+  "target_audience": "Young families in Vilnius",
+  "brand_voice": "Warm, local",
+  "goal": "Grow organic reach and website traffic",
+  "website": "https://example.lt/order",
+  "platforms": ["instagram", "facebook", "tiktok", "linkedin"],
+  "weeks": 4,
+  "posts_per_week": 3,
+  "language": "Lithuanian"
+}
+```
+Returns `strategy`, `calendars.{platform}`, `community`, `tracking_links.{platform}` and `meta`.
+Model calls: 2 + one per network.
+
+`POST /campaign/review`
+```json
+{"goal": "...", "language": "Lithuanian", "notes": "",
+ "metrics": [{"platform": "Instagram", "followers": 1100, "new_followers": 100, "posts": 5,
+              "reach": 10000, "engagements": 800, "link_clicks": 50}]}
+```
+Returns `kpis` (with computed rates), `totals` and `review`.
 
 `POST /generate-strategy`
 ```json
@@ -127,4 +179,7 @@ port 7860. To test the image locally:
 
 ## Ideas for next steps
 
-Caching results per URL, user accounts, a content calendar, and posting through each platform's API.
+- Read metrics automatically from each network's API (Meta Graph API for Instagram/Facebook,
+  LinkedIn, TikTok, YouTube Analytics) instead of entering them by hand.
+- Schedule and publish calendar posts through those APIs (each needs a developer app and OAuth).
+- Store campaigns and weekly reviews so the monitor can compare week over week.

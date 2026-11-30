@@ -45,3 +45,27 @@ pre { white-space: pre-wrap; word-wrap: break-word; font: inherit; margin: 0; }
 .hint { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .hint a { color: var(--accent); }
 .form label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; }
+.nav { margin: 16px 0 8px; flex-wrap: wrap; }
+.tabs.wrap { flex-wrap: wrap; }
+.tab:disabled { opacity: 0.6; cursor: not-allowed; }
+.token-box { margin-bottom: 16px; }
+.platform-picker { border: 1px solid var(--border); border-radius: 7px; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; }
+.platform-picker legend { font-weight: 600; font-size: 0.9rem; padding: 0 4px; }
+.form label.chip { flex: none; }
+.row.small label { min-width: 160px; }
+.platform.p-linkedin { border-top-color: var(--li); } .platform.p-twitter, .platform.p-threads, .platform.p-tiktok { border-top-color: var(--tw); }
+.platform.p-instagram { border-top-color: var(--ig); } .platform.p-facebook { border-top-color: #1877f2; }
+.platform.p-youtube { border-top-color: #e62117; } .platform.p-pinterest { border-top-color: #bd081c; }
+.platform-head { gap: 10px; }
+.links { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.links li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.links code { font-size: 0.8rem; word-break: break-all; color: var(--muted); flex: 1; min-width: 0; }
+.table-wrap { overflow-x: auto; }
+table.metrics { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+.metrics th, .metrics td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.metrics th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+.metrics input { width: 96px; padding: 6px 8px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.stat span { color: var(--muted); font-size: 0.85rem; }
+.stat strong { font-size: 1.4rem; }
